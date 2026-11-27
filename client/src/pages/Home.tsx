@@ -26,10 +26,12 @@ function ResultCard({ icon, eyebrow, title, children, className = "" }: { icon: 
 }
 
 export default function Home() {
-  const [document, setDocument] = useState("");
-  const [analysis, setAnalysis] = useState<RelayAnalysis | null>(null);
-  const [meta, setMeta] = useState<InferenceMeta | null>(null);
-  const [tab, setTab] = useState<Tab>("overview");
+  const demoView = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("demo") : null;
+  const demoMeta: InferenceMeta = { route: "demo", label: "Interactive demo", reason: "A safe presentation mode with no document upload.", latency: "650 ms" };
+  const [document, setDocument] = useState(demoView ? sampleDocument : "");
+  const [analysis, setAnalysis] = useState<RelayAnalysis | null>(demoView ? sampleAnalysis : null);
+  const [meta, setMeta] = useState<InferenceMeta | null>(demoView ? demoMeta : null);
+  const [tab, setTab] = useState<Tab>(demoView === "actions" ? "actions" : demoView === "evidence" ? "evidence" : "overview");
   const [loading, setLoading] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
   const wordCount = useMemo(() => document.trim() ? document.trim().split(/\s+/).length : 0, [document]);

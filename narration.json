@@ -1,0 +1,13 @@
+{
+  "voice_name": "Charon",
+  "language_code": "en-US",
+  "turns": [
+    {"text": "Important documents are often written for institutions, not for people trying to make a decision under time pressure."},
+    {"text": "Relay AI turns a notice, policy, or email into a clear brief. Start by pasting a document, or use the guided sample for a quick walkthrough."},
+    {"text": "Here, a utility account notice becomes a plain-language summary, two dates to watch, the key points, and the risks worth reading twice."},
+    {"text": "Then Relay turns the fine print into three moves, in the right order: compare before the deadline, prepare your meter reading, and set a reminder for the change date."},
+    {"text": "Every insight stays connected to the source text. That makes the result easier to check, easier to trust, and safer to act on."},
+    {"text": "Relay is designed for hybrid AI: short text can stay on-device with Gemini Nano, longer documents can fall back to Firebase AI Logic cloud inference, and the core experience remains available in demo or offline mode."},
+    {"text": "Relay AI — built for clarity, designed for consent."}
+  ]
+}
