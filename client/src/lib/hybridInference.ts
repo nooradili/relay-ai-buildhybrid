@@ -13,7 +13,7 @@ export type InferenceMeta = {
 };
 
 export type RelayResult = {
-  analysis: RelayAnalysis;
+  analysis: RelayAnalysis | null;
   meta: InferenceMeta;
 };
 
@@ -79,8 +79,7 @@ export async function analyzeDocument(documentText: string): Promise<RelayResult
   const aiClient = getFirebaseAI();
 
   if (selection.route === "demo" || !aiClient) {
-    await new Promise((resolve) => setTimeout(resolve, 650));
-    return { analysis: sampleAnalysis, meta: { route: "demo", label: "Interactive demo", reason: selection.reason, latency: `${Math.round(performance.now() - started)} ms` } };
+    return { analysis: null, meta: { route: selection.route, label: selection.route === "offline" ? "Offline mode" : "Firebase not configured", reason: selection.reason, latency: `${Math.round(performance.now() - started)} ms` } };
   }
 
   try {
@@ -96,7 +95,7 @@ export async function analyzeDocument(documentText: string): Promise<RelayResult
     const actualRoute: InferenceRoute = inferenceSource === "ON_DEVICE" ? "local" : "cloud";
     return { analysis: parsed, meta: { route: actualRoute, label: actualRoute === "local" ? "On-device Gemini Nano" : "Firebase cloud", reason: actualRoute === "local" ? "Processed locally by the hybrid SDK; the document stays on this device." : selection.reason, latency: `${Math.round(performance.now() - started)} ms` } };
   } catch (error) {
-    console.warn("[Relay] Falling back to demo analysis", error);
-    return { analysis: sampleAnalysis, meta: { route: navigator.onLine ? "demo" : "offline", label: navigator.onLine ? "Demo fallback" : "Offline mode", reason: "The AI service was unavailable, so no document was uploaded or lost. Try again when ready.", latency: `${Math.round(performance.now() - started)} ms` } };
+    console.error("[Relay] Firebase Cloud analysis failed", error);
+    return { analysis: null, meta: { route: navigator.onLine ? "demo" : "offline", label: navigator.onLine ? "Firebase unavailable" : "Offline mode", reason: "Firebase Cloud could not analyze this document. Nothing was uploaded or lost; check Firebase configuration and try again.", latency: `${Math.round(performance.now() - started)} ms` } };
   }
 }
