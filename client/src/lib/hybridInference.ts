@@ -42,14 +42,9 @@ function getFirebaseAI() {
 }
 
 function chooseRoute(text: string): { route: InferenceRoute; reason: string } {
-  const wordCount = text.trim().split(/\s+/).filter(Boolean).length;
-  const localAvailable = typeof window !== "undefined" &&
-    ("LanguageModel" in window || "ai" in window.navigator || /Chrome/i.test(navigator.userAgent));
-
   if (!hasFirebaseConfig) return { route: "demo", reason: "Firebase is not connected yet, so Relay is showing a safe interactive demo." };
-  if (!navigator.onLine) return { route: localAvailable ? "offline" : "offline", reason: "You are offline. Relay keeps the document on this device." };
-  if (wordCount <= 220 && localAvailable) return { route: "local", reason: "Short, focused text is eligible for on-device Gemini Nano processing." };
-  return { route: "cloud", reason: wordCount > 220 ? "This document is longer, so Relay uses cloud inference for more context." : "This browser does not expose Gemini Nano, so Relay uses the Firebase cloud fallback." };
+  if (!navigator.onLine) return { route: "offline", reason: "You are offline. Relay keeps the document on this device." };
+  return { route: "cloud", reason: "Relay is using Firebase AI Logic Cloud for a reliable document analysis." };
 }
 
 function parseAnalysis(text: string): RelayAnalysis | null {
@@ -89,15 +84,11 @@ export async function analyzeDocument(documentText: string): Promise<RelayResult
   }
 
   try {
-    const preferOnDevice = selection.route === "local";
     const model = getGenerativeModel(aiClient, {
-      mode: preferOnDevice ? InferenceMode.PREFER_ON_DEVICE : InferenceMode.PREFER_IN_CLOUD,
+      mode: InferenceMode.PREFER_IN_CLOUD,
       inCloudParams: { model: "gemini-3.5-flash-lite", generationConfig: { responseMimeType: "application/json", responseSchema: relaySchema } },
       onDeviceParams: { promptOptions: { responseConstraint: relaySchema } },
     });
-    if (preferOnDevice && "initializeDeviceModel" in model && typeof model.initializeDeviceModel === "function") {
-      await model.initializeDeviceModel();
-    }
     const response = await model.generateContent(analysisPrompt(documentText));
     const parsed = parseAnalysis(response.response.text());
     if (!parsed) throw new Error("The model returned an unexpected response.");
